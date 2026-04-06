@@ -1,0 +1,51 @@
+---
+description: AI Agent Platform — project conventions and security
+alwaysApply: true
+---
+
+# AI Agent Platform — Cursor Rules
+
+## Project overview
+
+This is a production AI agent platform combining LangGraph-based agent orchestration, RAG-ready tooling, optional Dify (deployed separately), and a custom cybersecurity layer.
+
+## Architecture
+
+- **Agent core:** LangGraph + LangChain (`src/agent/`)
+- **API layer:** FastAPI (`src/interface/`, `src/main.py`)
+- **RAG + workflows:** LangChain tools; optional Dify via external deployment
+- **Security:** Custom pipeline (`security/`)
+- **Database:** PostgreSQL via SQLModel
+- **Observability:** Prometheus + Grafana
+
+## Code conventions
+
+- All agent functions must be `async`.
+- Every agent action must call `log_agent_action()` from `security/audit.py`.
+- Never log raw user input — always hash with SHA256 first.
+- All new endpoints must use `require_role()` dependency.
+- Use type hints everywhere; avoid bare `Any` types.
+- Follow existing SQLModel patterns for new database models.
+- New RAG integrations go in `src/agent/tools/`.
+- Security-sensitive changes require a comment explaining the threat model.
+
+## Security rules
+
+- Never hardcode API keys or secrets — use environment variables.
+- All data entering the vector store must pass through the `@secure_pipeline` decorator.
+- All user inputs must pass through `SecurityMiddleware` before reaching agents.
+- PII must be redacted before storage or logging.
+- Rate limiting applies to all public endpoints.
+
+## Testing
+
+- Every new security function needs a unit test in `tests/security/`.
+- Use pytest; follow Arrange–Act–Assert.
+- Mock external services (OpenAI, Redis) in tests.
+
+## When adding new agent tools
+
+1. Define the tool in `src/agent/tools/`.
+2. Register it in the agent's tool list.
+3. Add audit logging inside the tool.
+4. Add the tool to this rules file.

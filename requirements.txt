@@ -1,0 +1,20 @@
+# Security-related Python dependencies (mirrored in pyproject.toml [project.dependencies]).
+#
+# presidio-analyzer — Named entity recognition for PII detection (emails, phones, SSN, etc.).
+# presidio-anonymizer — Redacts or replaces detected PII before data reaches agents or logs.
+# python-jose[cryptography] — JWT encoding/decoding for RBAC (see pyproject.toml; installed via project deps).
+# spacy — NLP backend required by Presidio’s English analyzer pipeline.
+# prometheus-client — Exposes security_threats_detected_total and other metrics for Prometheus scraping.
+#
+# Install the full application (recommended):
+#   pip install -e .
+#
+# Install spaCy English model after pip (required for Presidio):
+#   python -m spacy download en_core_web_lg
+
+presidio-analyzer>=2.2.0
+presidio-anonymizer>=2.2.0
+python-jose[cryptography]>=3.4.0
+spacy>=3.7.0
+prometheus-client>=0.19.0
+redis>=5.0.0
